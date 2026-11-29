@@ -122,28 +122,14 @@ class PosCustomerCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    OutlinedButton(
-                      onPressed: () => PosCustomerPickerSheet.show(
-                        context,
-                        posController,
-                        customerController,
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                        minimumSize: Size.zero,
-                        side: const BorderSide(color: AppColors.primary),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      child: const Text(
-                        'Ganti',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
-                        ),
+                    IconButton(
+                      onPressed: () =>
+                          posController.selectedCustomer.value = null,
+                      tooltip: 'Hapus pilihan pelanggan',
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        size: 20,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],

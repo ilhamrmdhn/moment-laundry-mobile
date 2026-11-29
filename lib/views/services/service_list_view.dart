@@ -9,8 +9,32 @@ import '../../models/service_model.dart';
 import 'widgets/service_form_sheet.dart';
 import '../widgets/admin_access_denied_scaffold.dart';
 
-class ServiceListView extends StatelessWidget {
+class ServiceListView extends StatefulWidget {
   const ServiceListView({super.key});
+
+  static void showServiceForm(
+    BuildContext context,
+    ServiceController controller,
+    ServiceModel? service,
+  ) => ServiceFormSheet.show(context, controller, service);
+
+  @override
+  State<ServiceListView> createState() => _ServiceListViewState();
+}
+
+class _ServiceListViewState extends State<ServiceListView> {
+  @override
+  void dispose() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (Get.isRegistered<ServiceController>()) {
+        final ctrl = Get.find<ServiceController>();
+        if (ctrl.selectedFilter.value != 'ALL') {
+          ctrl.applyFilter('ALL');
+        }
+      }
+    });
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +51,10 @@ class ServiceListView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Daftar Layanan Laundry'),
-      ),
+      appBar: AppBar(title: const Text('Daftar Layanan Laundry')),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showServiceForm(context, controller, null),
+        onPressed: () =>
+            ServiceListView.showServiceForm(context, controller, null),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
@@ -96,8 +119,11 @@ class ServiceListView extends StatelessWidget {
   }
 
   Widget _buildFilterChip(
-      String label, String value, ServiceController controller,
-      {IconData? icon}) {
+    String label,
+    String value,
+    ServiceController controller, {
+    IconData? icon,
+  }) {
     final isSelected = controller.selectedFilter.value == value;
     final color = isSelected ? Colors.white : AppColors.textSecondary;
 
@@ -136,8 +162,11 @@ class ServiceListView extends StatelessWidget {
     );
   }
 
-  Widget _buildServiceCard(BuildContext context, ServiceController controller,
-      ServiceModel service) {
+  Widget _buildServiceCard(
+    BuildContext context,
+    ServiceController controller,
+    ServiceModel service,
+  ) {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -149,7 +178,8 @@ class ServiceListView extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () => showServiceForm(context, controller, service),
+          onTap: () =>
+              ServiceListView.showServiceForm(context, controller, service),
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
@@ -161,7 +191,9 @@ class ServiceListView extends StatelessWidget {
                     // Lama Pengerjaan Badge
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.warningContainer,
                         borderRadius: BorderRadius.circular(6),
@@ -169,8 +201,11 @@ class ServiceListView extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.schedule_rounded,
-                              size: 11, color: AppColors.warningDark),
+                          const Icon(
+                            Icons.schedule_rounded,
+                            size: 11,
+                            color: AppColors.warningDark,
+                          ),
                           const SizedBox(width: 3),
                           Text(
                             service.durationDisplayName,
@@ -241,15 +276,7 @@ class ServiceListView extends StatelessWidget {
     );
   }
 
-  // ==============================================================
-  // Modal Sheet: Form Layanan (Nama, Satuan, Harga, Lama Pengerjaan, Keterangan)
-  // ==============================================================
-  static void showServiceForm(BuildContext context,
-      ServiceController controller, ServiceModel? service) =>
-      ServiceFormSheet.show(context, controller, service);
-
-  Widget _buildEmptyState(
-      BuildContext context, ServiceController controller) {
+  Widget _buildEmptyState(BuildContext context, ServiceController controller) {
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -287,7 +314,11 @@ class ServiceListView extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton.icon(
-                  onPressed: () => showServiceForm(context, controller, null),
+                  onPressed: () => ServiceListView.showServiceForm(
+                    context,
+                    controller,
+                    null,
+                  ),
                   icon: const Icon(Icons.add_rounded),
                   label: const Text('Tambah Layanan Baru'),
                   style: ElevatedButton.styleFrom(
